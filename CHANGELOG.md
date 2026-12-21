@@ -13,8 +13,11 @@ This project adheres to [Semantic Versioning](http://semver.org/) and [Keep a Ch
 ### Changes
 
 ### Fixes
+- Parse BCV rates published with a thousands separator (e.g. "1.011,44722928"). `fix_value` used to crash or return `None` on them.
+- An unexpected number format now marks that currency with `error: true` and a message, instead of returning a `null` value silently.
 
 ### Breaks
+- `value` is now a decimal string with the exact digits published by the BCV (e.g. "1011.44722928"), not a float. Callers that do `float(value)` keep working.
 
 
 ## 1.1.1 (2025-07-31)

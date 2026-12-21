@@ -166,23 +166,23 @@ https://bcv-exchange-rates.vercel.app/get_bcv_exchange_rates
   "data": {
     "euro": {
       "symbol": "EUR",
-      "value": "19,39949699"
+      "value": "19.39949699"
     },
     "yuan": {
       "symbol": "CNY",
-      "value": "2,67429452"
+      "value": "2.67429452"
     },
     "lira": {
       "symbol": "TRY",
-      "value": "0,98005430"
+      "value": "0.98005430"
     },
     "rublo": {
       "symbol": "RUB",
-      "value": "0,25213624"
+      "value": "0.25213624"
     },
     "dolar": {
       "symbol": "USD",
-      "value": "18,39460000"
+      "value": "18.39460000"
     },
     "effective_date": "Viernes, 06 Enero  2023",
     "run_timestamp": "2023-01-06 11:55:42 UTC"
@@ -352,23 +352,23 @@ https://bcv-exchange-rates.vercel.app/get_bcv_exchange_rates
   "data": {
     "euro": {
       "symbol": "EUR",
-      "value": "19,39949699"
+      "value": "19.39949699"
     },
     "yuan": {
       "symbol": "CNY",
-      "value": "2,67429452"
+      "value": "2.67429452"
     },
     "lira": {
       "symbol": "TRY",
-      "value": "0,98005430"
+      "value": "0.98005430"
     },
     "rublo": {
       "symbol": "RUB",
-      "value": "0,25213624"
+      "value": "0.25213624"
     },
     "dolar": {
       "symbol": "USD",
-      "value": "18,39460000"
+      "value": "18.39460000"
     },
     "effective_date": "Viernes, 06 Enero  2023",
     "run_timestamp": "2023-01-06 11:55:42 UTC"

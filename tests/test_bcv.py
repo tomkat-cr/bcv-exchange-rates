@@ -1,5 +1,4 @@
 import unittest
-import warnings
 from unittest.mock import patch, Mock
 from bs4 import BeautifulSoup
 from bcv_exchange_rates.bcv import (
@@ -11,12 +10,24 @@ from bcv_exchange_rates.bcv import (
 class TestBCV(unittest.TestCase):
 
     def test_fix_value(self):
-        self.assertEqual(fix_value("1,23"), 1.23)
-        self.assertEqual(fix_value("1.23"), 1.23)
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            self.assertIsNone(fix_value("abc"))
-            self.assertIsNone(fix_value(None))
+        self.assertEqual(fix_value("1,23"), "1.23")
+        self.assertEqual(fix_value(" 36,50120000 "), "36.50120000")
+        self.assertEqual(fix_value("18,39460000"), "18.39460000")
+        self.assertEqual(fix_value("950"), "950")
+
+    def test_fix_value_thousands_separator(self):
+        # BCV started publishing rates >= 1000 with "." as the
+        # thousands separator, e.g. "1.011,44722928".
+        self.assertEqual(fix_value("1.011,44722928"), "1011.44722928")
+        self.assertEqual(fix_value("1.234.567,8"), "1234567.8")
+        self.assertEqual(fix_value("1.011"), "1011")
+
+    def test_fix_value_rejects_unexpected_formats(self):
+        for value in ["1.23", "1.011.44722928", "1,011,44", "abc", "",
+                      "-1,5", "1e3", "1.01,5", None]:
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    fix_value(value)
 
     def test_convert_spanish_date(self):
         self.assertEqual(convert_spanish_date(
@@ -44,8 +55,21 @@ class TestBCV(unittest.TestCase):
         get_currency_section_value(soup, api_response, 'dolar')
 
         self.assertFalse(api_response['error'])
-        self.assertEqual(api_response['data']['dolar']['value'], 1.23)
+        self.assertEqual(api_response['data']['dolar']['value'], '1.23')
         self.assertEqual(api_response['data']['dolar']['symbol'], 'USD')
+
+    def test_get_currency_section_value_invalid_number(self):
+        html_content = '''
+        <div id="dolar"><strong>1.011.44722928</strong><span>USD</span></div>
+        '''
+        soup = BeautifulSoup(html_content, 'html.parser')
+        api_response = {'data': {}, 'error': False, 'error_message': []}
+        get_currency_section_value(soup, api_response, 'dolar')
+
+        self.assertTrue(api_response['data']['dolar']['error'])
+        self.assertIsNone(api_response['data']['dolar']['value'])
+        self.assertIn('unexpected number format',
+                      api_response['data']['dolar']['error_message'])
 
     def test_get_currency_section_value_failure(self):
         html_content = '<div id="dolar"></div>'
@@ -74,7 +98,7 @@ class TestBCV(unittest.TestCase):
                 <div id="euro">
                     <div>
                         <div>
-                            <strong>2,34</strong>
+                            <strong>1.011,44722928</strong>
                             <span>EUR</span>
                         </div>
                     </div>
@@ -91,8 +115,9 @@ class TestBCV(unittest.TestCase):
         api_response = get_bcv_exchange_rates()
 
         self.assertFalse(api_response['error'])
-        self.assertEqual(api_response['data']['dolar']['value'], 1.23)
-        self.assertEqual(api_response['data']['euro']['value'], 2.34)
+        self.assertEqual(api_response['data']['dolar']['value'], '1.23')
+        self.assertEqual(api_response['data']['euro']['value'],
+                         '1011.44722928')
         self.assertEqual(api_response['data']['effective_date'],
                          'Lunes, 21 Julio 2025')
         self.assertEqual(api_response['data']['effective_date_ymd'],
