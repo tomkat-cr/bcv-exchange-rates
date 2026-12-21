@@ -2,7 +2,7 @@
 # 2025-05-14 | CR
 
 import datetime
-import warnings
+import re
 
 
 def get_default_response():
@@ -74,11 +74,24 @@ def convert_spanish_date(date_str):
         return None
 
 
+# A BCV rate as published on bcv.org.ve: "," is the decimal separator and
+# "." the thousands separator, e.g. "36,50120000" or "1.011,44722928".
+_BCV_NUMBER = re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?")
+
+
 def fix_value(value):
-    try:
-        value = value.replace(",", ".")
-        return float(value)
-    except (ValueError, AttributeError) as e:
-        warnings.warn(f"Invalid value encountered in fix_value: {value}."
-                      f" Error: {e}")
-        return None
+    """
+    Converts a BCV-formatted rate to a plain decimal string.
+
+    The result is a string, not a float, so callers get the exact digits
+    published by the BCV (e.g. "1.011,44722928" -> "1011.44722928").
+
+    Raises:
+        ValueError: if the value is not a number in the BCV format.
+    """
+    if not isinstance(value, str):
+        raise ValueError(f"unexpected number format: {value!r}")
+    text = value.strip()
+    if not _BCV_NUMBER.fullmatch(text):
+        raise ValueError(f"unexpected number format: {value!r}")
+    return text.replace(".", "").replace(",", ".")
